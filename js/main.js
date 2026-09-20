@@ -1,124 +1,174 @@
-/*-----Javascript for js-create-design-website */
-$(window).on('load', function () {
-   // makes sure that whole site is loaded
-   console.log('and the Window has loaded,');
+'use strict';
 
-   $('.col-3 input').val('');
+/*===============================================================
+          preloader scripts
+ ==================================================================*/
+document.addEventListener('DOMContentLoaded', function () {
+   // makes sure that whole site is loaded, so the 3000ms preloader coincides with
+   // the delay of 3000ms for the header content animation
+   const preloader = document.getElementById('preloader');
+   const preloader_gif = document.getElementById('preloader-gif');
 
-   $('.effect-07').focusout(function () {
-      if ($(this).val() !== '') {
-         $(this).addClass('has-content');
-      } else {
-         $(this).removeClass('has-content');
-      }
-   });
+   if (preloader_gif) {
+      preloader_gif.style.transition = 'opacity 3000ms ease-in-out';
+      preloader_gif.style.opacity = '0';
+
+   }
+   if (preloader) {
+      preloader.style.transition = 'opacity 3000ms ease-in-out';
+      preloader.style.opacity = '0';
+   }
+
+   setTimeout(function () {
+      preloader_gif.style.display = 'none';
+      preloader.style.display = 'none';
+   }, 5000);
 });
 
-$(document).ready(function () {
-   console.log('document is ready in jQuery!');
-   $('#preloader-gif, #preloader').fadeOut(5000, function () {});
-});
-
+/*===============================================================
+          tw-simple-bmi-calculator scripts
+==================================================================*/
 document.addEventListener('DOMContentLoaded', () => {
    console.log('document is ready in plain JavaScript!');
 
    const form = document.getElementById('main-form');
-   const imperial_measurement = document.getElementById('imperial');
-   const metric_measurement = document.getElementById('metric');
+   const imperialMeasurement = document.getElementById('imperial');
+   const metricMeasurement = document.getElementById('metric');
+   const heightField = document.querySelector('#height')
+   const weightField = document.querySelector('#weight');
+   const bmiMessage = document.querySelector('#bmi-message');
 
-   const calculate_button = document.getElementById('calculate-button');
-   const reset_button = document.getElementById('reset-button');
-   const height_field = document.querySelector('#height');
-   const weight_field = document.querySelector('#weight');
-   const bmi_message = document.querySelector('#bmi-message');
+   let heightValue = document.getElementById('height').value;
+   let weightValue = document.getElementById('weight').value;
+   heightValue = heightValue.trim();
+   weightValue = weightValue.trim();
 
-   let bmi_results = 0;
+   let bmiResults = 0;
 
-   calculate_button.addEventListener('click', calculateBMI);
-   reset_button.addEventListener('onreset', resetForm);
-   form.addEventListener('submit', e => {e.preventDefault()});
+   /************************* label effect-07 *************************/
+   const inputs = document.querySelectorAll('.effect-07');
 
-   function resetForm(e) {
-      e.preventDefault();
-
+   function updateInputState(input) {
+      input.classList.toggle('has-content', input.value.trim() !== '');
    }
 
-   function calculateImperialBMI(height, weight) {
-      const height_result = height * height;
-      const weight_result = weight * 703;
+   inputs.forEach((input) => {
+      updateInputState(input); // Handles values already present on load.
 
-      return (weight_result / height_result).toFixed(2);
+      input.addEventListener('input', () => {
+         updateInputState(input);
+      });
+
+      input.addEventListener('blur', () => {
+         updateInputState(input);
+      });
+   });
+
+   function calculateImperialBMI(height, weight) {
+      const heightResult = height * height;
+      const weightResult = weight * 703;
+
+      return (weightResult / heightResult).toFixed(2);
    }
 
    function calculateMetricBMI(height, weight) {
-      const first_result = weight / height / height;
+      const firstResult = weight / height / height;
 
-      return (first_result *10000).toFixed(2);
+      return (firstResult * 10000).toFixed(2);
    }
 
    function calculateBMI() {
-      const weight = weight_field.value;
-      const height = height_field.value;
+      const weight = weightField.value.trim();
+      const height = heightField.value.trim();
 
-      if (weight === '' || weight === 0) {
+      if (heightValue === 0) {
          swal('Invalid Entry', 'Enter Valid Value For Weight!', 'error');
       }
-      if (height === '' || height === 0) {
+      if (weightValue === 0) {
+         swal('Invalid Entry', 'Enter Valid Value For Weight!', 'error');
+      }
+
+      if (weight === '') {
+         swal('Invalid Entry', 'Enter Valid Value For Weight!', 'error');
+      }
+      if (weight === 0) {
+         swal('Invalid Entry', 'Enter Valid Value For Weight!', 'error');
+      }
+      if (height === '') {
+         swal('Invalid Entry', 'Enter Valid Value For Height!', 'error');
+      }
+      if (height === 0) {
          swal('Invalid Entry', 'Enter Valid Value For Height!', 'error');
       }
 
-      if (imperial_measurement.checked === false && metric_measurement.checked === false) {
-         swal('Invalid Entry', 'Select Your Unit Of Measurement!', 'error');
+      if (imperialMeasurement.checked === false) {
+         if (metricMeasurement.checked === false) {
+            swal('Invalid Entry', 'Select Your Unit Of Measurement!', 'error');
+         }
       }
 
-      if (imperial_measurement.checked && height !== '' && weight !== '') {
-         bmi_results = calculateImperialBMI(height, weight);
+      if (imperialMeasurement.checked && height !== '' && weight !== '') {
+         bmiResults = calculateImperialBMI(height, weight);
 
       }
-      if (metric_measurement.checked && height !== '' && weight !== '') {
-         bmi_results = calculateMetricBMI(height, weight);
+      if (metricMeasurement.checked && height !== '' && weight !== '') {
+         bmiResults = calculateMetricBMI(height, weight);
       }
 
-      let text_message;
-      let message_color;
+      let textMessage;
+      let messageColor;
 
-      if (bmi_results < 18.5) {
-         text_message = 'Underweight';
-         message_color = 'text-blue';
-      }
-      else if (bmi_results >= 18.5 && bmi_results < 25) {
-         text_message = 'Normal';
-         message_color = 'text-green';
-      }
-      else if (bmi_results >= 25 && bmi_results < 30) {
-         text_message = 'Overweight';
-         message_color = 'text-yellow';
-      }
-      else if (bmi_results >= 30 && bmi_results < 40) {
-         text_message = 'Obese';
-         message_color = 'text-orange';
-      }
-      else {
-         text_message = 'Extreme Obese';
-         message_color = 'text-red';
+      if (bmiResults < 18.5) {
+         textMessage = 'Underweight';
+         messageColor = 'text-blue';
+      } else if (bmiResults >= 18.5 && bmiResults < 25) {
+         textMessage = 'Normal';
+         messageColor = 'text-green';
+      } else if (bmiResults >= 25 && bmiResults < 30) {
+         textMessage = 'Overweight';
+         messageColor = 'text-yellow';
+      } else if (bmiResults >= 30 && bmiResults < 40) {
+         textMessage = 'Obese';
+         messageColor = 'text-orange';
+      } else {
+         textMessage = 'Extreme Obese';
+         messageColor = 'text-red';
       }
 
       if (
-         (imperial_measurement.checked === true ||
-            metric_measurement.checked === true) &&
-         (height !== '' || height !== 0) &&
-         (weight !== '' || weight !== 0) &&
-         (bmi_results !== 0 || !isNaN())
+         (imperialMeasurement.checked || metricMeasurement.checked) &&
+         Number(height) > 0 &&
+         Number(weight) > 0 &&
+         Number.isFinite(Number(bmiResults)) &&
+         Number(bmiResults) > 0
       ) {
-         bmi_message.innerHTML = `<p id="bmi-message">BMI = <b>${bmi_results} </b>(<span class="${message_color}"><b>${text_message}</b></span>)</p>`;
+         bmiMessage.innerHTML = `BMI = <b>${bmiResults}</b> 
+        (<span class='${messageColor}'><b>${textMessage}</b></span>)`;
 
-         bmi_message.style.visibility = 'visible';
+         bmiMessage.style.visibility = 'visible';
       }
 
       setTimeout(() => {
-         bmi_message.style.visibility = 'hidden';
-      }, 5000)
-
+         bmiMessage.style.visibility = 'hidden';
+      }, 5000);
    }
 
+   form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      calculateBMI();
+   });
+   form.addEventListener('reset', () => {
+      // Runs after the browser restores each field to its default value
+      setTimeout(() => {
+         document.querySelectorAll('.effect-07').forEach((input) => {
+            input.classList.remove('has-content');
+         });
+
+         bmiMessage.textContent = '';
+         bmiMessage.style.visibility = 'hidden';
+
+         // Optional: clear BMI state too
+         bmiResults = 0;
+      }, 0);
+   });
 });
