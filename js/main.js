@@ -49,7 +49,8 @@ document.addEventListener('DOMContentLoaded', () => {
    const inputs = document.querySelectorAll('.effect-07');
 
    function updateInputState(input) {
-      input.classList.toggle('has-content', input.value.trim() !== '');
+      const hasContent = input.value.trim() !== '' || input.validity.badInput;
+      input.classList.toggle('has-content', hasContent);
    }
 
    inputs.forEach((input) => {
